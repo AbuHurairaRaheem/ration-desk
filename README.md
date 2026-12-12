@@ -18,16 +18,15 @@ Write 2 or 3 lines.
 - [ ] Optional level 3: login
 
 ## How to run it
-```
+
 npm install
 npm run dev
-```
+
 Then open http://localhost:3000
 
 ## How to run the tests
-```
+
 npm test
-```
 
 ## Made by
 Your name, roll no. SMIT BootCamp 8.0
