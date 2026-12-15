@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { ITEMS, type Item } from "@/lib/ration-desk";
@@ -24,20 +24,20 @@ export default function StockPage() {
   const [lowItems, setLowItems] = useState<Item[]>([]);
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
-  function refresh() {
-    const desk = loadDesk();
+  async function refresh() {
+    const desk = await loadDesk();
     setStock(desk.getStock());
     setLowItems(desk.getLowStockItems());
   }
 
   useEffect(() => {
-    refresh();
+    void refresh();
   }, []);
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setMessage(null);
-    const desk = loadDesk();
+    const desk = await loadDesk();
     const qty = Number(quantity);
     const result = desk.addStock(item, qty);
     if (!result.ok) {
@@ -46,7 +46,7 @@ export default function StockPage() {
       setLowItems(desk.getLowStockItems());
       return;
     }
-    saveDesk(desk);
+    await saveDesk(desk);
     setStock(desk.getStock());
     setLowItems(desk.getLowStockItems());
     setQuantity("");
@@ -192,3 +192,4 @@ export default function StockPage() {
     </div>
   );
 }
+

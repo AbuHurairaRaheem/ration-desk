@@ -1,17 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { AREAS, maskCnic, type Family, type Status } from "@/lib/ration-desk";
 import { loadDesk, saveDesk } from "../lib/desk-storage";
 
-const emptyForm = {
-  name: "",
-  cnic: "",
-  phone: "",
-  area: "",
-  members: "",
-  income: "",
-};
+const emptyForm = { name: "", cnic: "", phone: "", area: "", members: "", income: "" };
 
 function statusLabel(status: Status): string {
   if (status === "eligible") return "Eligible";
@@ -26,9 +19,11 @@ export default function FamiliesPage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const desk = loadDesk();
-    setFamilies(desk.getData().families);
-    setReady(true);
+    void (async () => {
+      const desk = await loadDesk();
+      setFamilies(desk.getData().families);
+      setReady(true);
+    })();
   }, []);
 
   function onChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
@@ -36,10 +31,10 @@ export default function FamiliesPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setMessage(null);
-    const desk = loadDesk();
+    const desk = await loadDesk();
 
     const result = desk.registerFamily({
       name: form.name,
@@ -55,13 +50,10 @@ export default function FamiliesPage() {
       return;
     }
 
-    saveDesk(desk);
+    await saveDesk(desk);
     setFamilies(desk.getData().families);
     setForm(emptyForm);
-    setMessage({
-      type: "success",
-      text: `Family registered. Status: ${statusLabel(result.status)}.`,
-    });
+    setMessage({ type: "success", text: `Family registered. Status: ${statusLabel(result.status)}.` });
   }
 
   return (
@@ -108,9 +100,7 @@ export default function FamiliesPage() {
               <select id="area" name="area" value={form.area} onChange={onChange}>
                 <option value="">Select an area</option>
                 {AREAS.map((area) => (
-                  <option key={area} value={area}>
-                    {area}
-                  </option>
+                  <option key={area} value={area}>{area}</option>
                 ))}
               </select>
             </div>
@@ -161,9 +151,7 @@ export default function FamiliesPage() {
                       <td className="mono">{maskCnic(family.cnic)}</td>
                       <td>{family.area}</td>
                       <td className="num">{family.members}</td>
-                      <td>
-                        <span className={`badge badge-${family.status}`}>{statusLabel(family.status)}</span>
-                      </td>
+                      <td><span className={`badge badge-${family.status}`}>{statusLabel(family.status)}</span></td>
                     </tr>
                   ))}
                 </tbody>

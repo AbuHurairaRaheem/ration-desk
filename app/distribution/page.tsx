@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { maskCnic, type Item } from "@/lib/ration-desk";
@@ -38,23 +38,23 @@ export default function DistributionPage() {
   const [stock, setStock] = useState<Record<Item, number> | null>(null);
   const [lowItems, setLowItems] = useState<Item[]>([]);
 
-  function refresh() {
-    const desk = loadDesk();
+  async function refresh() {
+    const desk = await loadDesk();
     setStock(desk.getStock());
     setLowItems(desk.getLowStockItems());
   }
 
   useEffect(() => {
     setDate(todayString());
-    refresh();
+    void refresh();
   }, []);
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setMessage(null);
     setSlip(null);
 
-    const desk = loadDesk();
+    const desk = await loadDesk();
     const family = desk.getFamily(cnic.trim());
     const result = desk.distribute(cnic, date);
 
@@ -65,7 +65,7 @@ export default function DistributionPage() {
       return;
     }
 
-    saveDesk(desk);
+    await saveDesk(desk);
     const updatedStock = desk.getStock();
     setStock(updatedStock);
     setLowItems(desk.getLowStockItems());
@@ -202,3 +202,4 @@ export default function DistributionPage() {
     </div>
   );
 }
+
