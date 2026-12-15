@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { AREAS, ITEMS, maskCnic, type Area, type Family, type Item, type MonthlyReport } from "@/lib/ration-desk";
@@ -37,8 +37,8 @@ export default function ReportPage() {
   const [notServedFamilies, setNotServedFamilies] = useState<Family[]>([]);
   const [message, setMessage] = useState<string | null>(null);
 
-  function loadReport(selectedMonth: string) {
-    const desk = loadDesk();
+  async function loadReport(selectedMonth: string) {
+    const desk = await loadDesk();
     const r = desk.getMonthlyReport(selectedMonth);
     setReport(r);
     const families = r.notServed
@@ -50,21 +50,21 @@ export default function ReportPage() {
   useEffect(() => {
     const m = currentMonth();
     setMonth(m);
-    loadReport(m);
+    void loadReport(m);
   }, []);
 
   function onMonthChange(value: string) {
     setMonth(value);
     setMessage(null);
-    if (value) loadReport(value);
+    if (value) void loadReport(value);
   }
 
-  function downloadCsv() {
+  async function downloadCsv() {
     if (!month) {
       setMessage("Select a month first.");
       return;
     }
-    const desk = loadDesk();
+    const desk = await loadDesk();
     const r = desk.getMonthlyReport(month);
     const families = desk.getData().families;
     const csv = formatMonthlyReportCsv(month, r, families);
@@ -99,7 +99,7 @@ export default function ReportPage() {
               <input id="month" type="month" value={month} onChange={(e) => onMonthChange(e.target.value)} />
             </div>
             <div className="actions">
-              <button type="button" className="btn" onClick={downloadCsv}>Download CSV</button>
+              <button type="button" className="btn" onClick={() => void downloadCsv()}>Download CSV</button>
             </div>
           </div>
           {message && <div className="message message-error" style={{ marginTop: 12 }}>{message}</div>}
@@ -208,3 +208,4 @@ export default function ReportPage() {
     </div>
   );
 }
+
