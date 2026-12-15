@@ -16,3 +16,7 @@ next-env.d.ts
 coverage/
 npm-debug.log*
 .DS_Store
+
+# local only (do not upload)
+README.md
+
